@@ -1,0 +1,64 @@
+name: AI-Search Industry Page Factory
+
+on:
+  schedule:
+    - cron: "15 4,9,14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-industry-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate & Audit Industry Page
+        id: audit
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node scripts/generate_industry_page.mjs
+          node -e '
+            const fs = require("fs");
+            const res = JSON.parse(fs.readFileSync("audit_result.json", "utf8"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `status=${res.status}\ntitle=${res.title || ""}\nslug=${res.slug || ""}\nreason=${res.reason || ""}\ntotal=${res.totalPages || 0}\n`);
+            fs.unlinkSync("audit_result.json");
+          '
+
+      - name: Publish Live if Passed
+        if: steps.audit.outputs.status == 'PASS'
+        run: |
+          git config user.name "AI Search Factory"
+          git config user.email "bot@https://github.com"
+          git add .
+          git commit -m "feat(geo): publish ${{ steps.audit.outputs.slug }}"
+          git push
+
+      - name: Notify Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STATUS: ${{ steps.audit.outputs.status }}
+          TITLE: ${{ steps.audit.outputs.title }}
+          SLUG: ${{ steps.audit.outputs.slug }}
+          REASON: ${{ steps.audit.outputs.reason }}
+          TOTAL: ${{ steps.audit.outputs.total }}
+        run: |
+          node -e '
+            const tgHost = ["api", "telegram", "org"].join(".");
+            const site = ["https://ai-search-readiness", "pages", "dev"].join(".");
+            const url = `https://${tgHost}/bot${process.env.BOT_TOKEN}/sendMessage`;
+            const text = process.env.STATUS === "PASS"
+              ? `⚡ [Project 2] Auto-Published Live!\n\nPage: ${process.env.TITLE}\nLink: ${site}/${process.env.SLUG}\nAudit: ${process.env.REASON}\nTotal GEO Pages: ${process.env.TOTAL}`
+              : `⚠️ [Project 2] Draft Blocked\n\nReason: ${process.env.REASON}`;
+            fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: process.env.CHAT_ID, text })
+            });
+          '

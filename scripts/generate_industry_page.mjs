@@ -61,7 +61,7 @@ function buildRelatedLinksHtml(files, currentSlug) {
 
 // STEP 1: Generate new industry-specific AI-Search / llms.txt landing page
 const page = await askGeminiJson(`You are a Generative Engine Optimization (GEO) & AI-Search product builder. Existing pages: ${existingFiles.join(", ")}.
-Create ONE brand-new, high-search-intent industry landing page for an llms.txt & AI-Search Readiness Scanner (e.g., Shopify E-Commerce Stores, Dental & Medical Clinics, Real Estate Agencies, Law Firms, SaaS Startups, Restaurants & Cafes, Coaching Institutes, Travel Agencies, Chartered Accountants, Digital Marketing Agencies).
+Create ONE brand-new, high-search-intent industry landing page for an llms.txt & AI-Search Readiness Scanner (e.g., Shopify E-Commerce Stores, Dental & Medical Clinics, Real Estate Agencies, SaaS Startups, Restaurants & Cafes, Coaching Institutes, Travel Agencies, Chartered Accountants, Digital Marketing Agencies).
 Return a single JSON object (NOT an array) with these exact keys:
 {
   "slug": "llms-txt-generator-for-[industry].html",
@@ -117,8 +117,6 @@ const html = `<!DOCTYPE html>
     <h1>${page.h1}</h1>
     <p class="subtitle">${page.subtitle}</p>
 
-    <div class="ad-slot" id="ad-top"><!-- Paste Adsterra Banner 1 Here --></div>
-
     <div class="scanner-box">
       <label for="site-url"><strong>Enter Your ${page.industry} Website URL:</strong></label>
       <div class="input-row">
@@ -135,7 +133,10 @@ const html = `<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="ad-slot" id="ad-result"><!-- Paste Adsterra Native Banner Here --></div>
+        <div class="ad-slot" id="ad-result">
+          <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/b55a4361f1ffa76e9013adc84a704129"></script>
+          <div id="container-b55a4361f1ffa76e9013adc84a704129"></div>
+        </div>
 
         <h3>1. Your Verified <code>/llms.txt</code> File</h3>
         <textarea id="llms-output" rows="10"></textarea>
@@ -148,8 +149,6 @@ const html = `<!DOCTYPE html>
         <button class="secondary" onclick="downloadFile('robots-output', 'robots.txt')">Download robots.txt</button>
       </div>
     </div>
-
-    <div class="ad-slot" id="ad-bottom"><!-- Paste Adsterra Banner 2 Here --></div>
 
     <section class="seo-section">
       <h2>${page.seoHeading}</h2>

@@ -4,6 +4,8 @@ const API_KEY = process.env.GEMINI_API_KEY;
 const SITE_DOMAIN = ["https://ai-search-readiness", "pages", "dev"].join(".");
 const SITEMAP_NS = ["http://www", "sitemaps", "org/schemas/sitemap/0.9"].join(".");
 const host = ["generativelanguage", "googleapis", "com"].join(".");
+const cfHost = ["static", "cloudflareinsights", "com"].join(".");
+const adHost = ["bauval", "org"].join(".");
 
 const MODELS = [
   "gemini-3.5-flash-lite",
@@ -134,7 +136,7 @@ const html = `<!DOCTYPE html>
         </div>
 
         <div class="ad-slot" id="ad-result">
-          <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/b55a4361f1ffa76e9013adc84a704129"></script>
+          <script async fetchpriority="high" data-cfasync="false" src="https://${adHost}/21/b55a4361f1ffa76e9013adc84a704129"></script>
           <div id="container-b55a4361f1ffa76e9013adc84a704129"></div>
         </div>
 
@@ -167,10 +169,14 @@ const html = `<!DOCTYPE html>
   </main>
 
   <footer>
-    <a href="/">AI-Search Readiness Scanner</a> &bull; Built for Generative Engine Optimization (GEO)
+    <a href="/">Home</a> &bull;
+    <a href="/about.html">About</a> &bull;
+    <a href="/contact.html">Contact</a> &bull;
+    <a href="/privacy-policy.html">Privacy Policy</a>
   </footer>
 
   <script src="/assets/app.js"></script>
+  <script type="module" src="https://${cfHost}/beacon.min.js" data-cf-beacon='{"token": "0c487da12dce4f45bac680155355509c"}'></script>
 </body>
 </html>
 `;

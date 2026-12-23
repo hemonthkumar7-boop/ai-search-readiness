@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI-Search Readiness Scanner & llms.txt Generator (2026)</title>
+  <meta name="description" content="Scan any website for ChatGPT, Perplexity & Gemini visibility. Auto-generate a verified /llms.txt and AI robots.txt file in 5 seconds." />
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">⚡ AI-Search Readiness</a>
+    <nav>
+      <a href="/">Live Scanner</a>
+      <a href="#how-it-works">What is llms.txt?</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Free AI-Search Readiness Scanner &amp; llms.txt Generator</h1>
+    <p class="subtitle">Check if ChatGPT, Perplexity, and Gemini can read your website—and auto-generate your verified <code>/llms.txt</code> file in 5 seconds.</p>
+
+    <div class="ad-slot" id="ad-top"><!-- Paste Adsterra Banner 1 Here --></div>
+
+    <div class="scanner-box">
+      <label for="site-url"><strong>Enter Your Website URL:</strong></label>
+      <div class="input-row">
+        <input type="text" id="site-url" placeholder="e.g., https://yourbusiness.com" />
+        <button id="scan-btn" onclick="runAiScan('Website')">Scan &amp; Generate llms.txt</button>
+      </div>
+
+      <div id="result-box">
+        <div class="score-banner">
+          <div class="score-circle" id="score-value">--</div>
+          <div>
+            <strong>AI-Search Readiness Score (out of 100)</strong>
+            <p id="score-summary" style="margin:4px 0 0 0; color:#cbd5e1;"></p>
+          </div>
+        </div>
+
+        <div class="ad-slot" id="ad-result"><!-- Paste Adsterra Native Banner Here --></div>
+
+        <h3>1. Your Verified <code>/llms.txt</code> File</h3>
+        <textarea id="llms-output" rows="10"></textarea>
+        <button class="secondary" id="copy-llms" onclick="copyBox('llms-output', 'copy-llms')">Copy llms.txt</button>
+        <button class="secondary" onclick="downloadFile('llms-output', 'llms.txt')">Download llms.txt</button>
+
+        <h3 style="margin-top:22px;">2. AI-Crawler Friendly <code>/robots.txt</code></h3>
+        <textarea id="robots-output" rows="7"></textarea>
+        <button class="secondary" id="copy-robots" onclick="copyBox('robots-output', 'copy-robots')">Copy robots.txt</button>
+        <button class="secondary" onclick="downloadFile('robots-output', 'robots.txt')">Download robots.txt</button>
+      </div>
+    </div>
+
+    <div class="ad-slot" id="ad-bottom"><!-- Paste Adsterra Banner 2 Here --></div>
+
+    <section class="seo-section" id="how-it-works">
+      <h2>Why Every Website Needs an <code>/llms.txt</code> File in 2026</h2>
+      <p>Traditional sitemaps help Google index links, while <code>/llms.txt</code> gives AI assistants (ChatGPT, Gemini, Perplexity, Claude) a clean, structured Markdown summary of your core services, pricing, and pages so your brand gets cited in AI answers.</p>
+    </section>
+
+    <h2 style="margin-top:30px;">Industry-Specific AI Readiness Scanners</h2>
+    <div class="grid">
+    </div>
+  </main>
+
+  <footer>
+    <a href="/">AI-Search Readiness Scanner</a> &bull; Built for Generative Engine Optimization (GEO)
+  </footer>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>

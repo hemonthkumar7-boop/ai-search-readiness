@@ -1,0 +1,81 @@
+name: Daily Project 2 Telegram Report
+
+on:
+  schedule:
+    - cron: "0 15 * * *" # Runs daily at 8:30 PM IST (15:00 UTC)
+  workflow_dispatch:
+
+jobs:
+  daily-status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send 8:30 PM IST Report to Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ADSTERRA_API_KEY: ${{ secrets.ADSTERRA_API_KEY }}
+        run: |
+          node -e '
+            (async () => {
+              const fs = require("fs");
+              const site = ["https://ai-search-readiness", "pages", "dev"].join(".");
+              const tgHost = ["api", "telegram", "org"].join(".");
+              const gemHost = ["generativelanguage", "googleapis", "com"].join(".");
+              const adsHost = ["api3", "adsterratools", "com"].join(".");
+
+              const skip = new Set(["index.html", "about.html", "contact.html", "privacy-policy.html"]);
+              const pages = fs.readdirSync(".").filter(f => f.endsWith(".html") && !skip.has(f));
+              const totalPages = pages.length;
+
+              // Check live website uptime
+              let siteStatus = "Offline";
+              try {
+                const ping = await fetch(site);
+                siteStatus = ping.ok ? "Online (200 OK)" : `Warning (${ping.status})`;
+              } catch (e) {
+                siteStatus = "Unreachable";
+              }
+
+              // Fetch Adsterra stats if ADSTERRA_API_KEY is configured
+              let adSummary = "💰 Adsterra Ads: Active (Add ADSTERRA_API_KEY secret for live daily stats)";
+              if (process.env.ADSTERRA_API_KEY) {
+                try {
+                  const today = new Date().toISOString().slice(0, 10);
+                  const statsUrl = `https://${adsHost}/publisher/stats.json?start_date=${today}&finish_date=${today}&group_by=date`;
+                  const aRes = await fetch(statsUrl, {
+                    headers: { "X-API-Key": process.env.ADSTERRA_API_KEY }
+                  });
+                  const aData = await aRes.json();
+                  const row = aData?.items?.[0] || { impression: 0, clicks: 0, revenue: 0 };
+                  adSummary = `💰 Adsterra Today:\n• Impressions: ${row.impression || 0}\n• Clicks: ${row.clicks || 0}\n• Revenue: $${Number(row.revenue || 0).toFixed(4)}`;
+                } catch (e) {
+                  adSummary = "💰 Adsterra Today: Fetching stats tomorrow";
+                }
+              }
+
+              // Short AI growth note
+              let aiNote = "Keep scaling industry llms.txt scanners to capture growing AI search traffic.";
+              try {
+                const gRes = await fetch(`https://${gemHost}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    contents: [{ parts: [{ text: `Our AI-Search Readiness & llms.txt generator site now has ${totalPages} live industry pages with Adsterra ads active. Give 1 short encouraging sentence on today progress.` }] }]
+                  })
+                });
+                const gData = await gRes.json();
+                aiNote = gData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || aiNote;
+              } catch (e) {}
+
+              const text = `⚡ [Project 2] Daily 8:30 PM Report\n\n🌐 Site: ${siteStatus}\n📄 Live GEO Industry Pages: ${totalPages}\n\n${adSummary}\n\n🤖 AI Summary:\n${aiNote}`;
+
+              await fetch(`https://${tgHost}/bot${process.env.BOT_TOKEN}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: process.env.CHAT_ID, text })
+              });
+            })();
+          '

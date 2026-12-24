@@ -5,7 +5,7 @@ const SITE_DOMAIN = ["https://ai-search-readiness", "pages", "dev"].join(".");
 const SITEMAP_NS = ["http://www", "sitemaps", "org/schemas/sitemap/0.9"].join(".");
 const host = ["generativelanguage", "googleapis", "com"].join(".");
 const cfHost = ["static", "cloudflareinsights", "com"].join(".");
-const adHost = ["bauval", "org"].join(".");
+const adHost = "bauval.org";
 
 const MODELS = [
   "gemini-3.5-flash-lite",
@@ -118,6 +118,19 @@ const html = `<!DOCTYPE html>
   <main>
     <h1>${page.h1}</h1>
     <p class="subtitle">${page.subtitle}</p>
+
+    <div style="overflow-x:auto; text-align:center; margin:16px 0;">
+      <script>
+        atOptions = {
+          'key' : '7642936327516b17373b989ef5cf8139',
+          'format' : 'iframe',
+          'height' : 90,
+          'width' : 728,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://${adHost}/22/7642936327516b17373b989ef5cf8139"></script>
+    </div>
 
     <div class="scanner-box">
       <label for="site-url"><strong>Enter Your ${page.industry} Website URL:</strong></label>

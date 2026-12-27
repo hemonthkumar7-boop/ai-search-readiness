@@ -17,6 +17,7 @@ jobs:
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ADSTERRA_API_KEY: ${{ secrets.ADSTERRA_API_KEY }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
         run: |
           node -e '
             (async () => {
@@ -25,6 +26,7 @@ jobs:
               const tgHost = ["api", "telegram", "org"].join(".");
               const gemHost = ["generativelanguage", "googleapis", "com"].join(".");
               const adsHost = ["api3", "adsterratools", "com"].join(".");
+              const apifyHost = ["api", "apify", "com"].join(".");
 
               const skip = new Set(["index.html", "about.html", "contact.html", "privacy-policy.html"]);
               const pages = fs.readdirSync(".").filter(f => f.endsWith(".html") && !skip.has(f));
@@ -40,7 +42,7 @@ jobs:
               }
 
               // Fetch Adsterra stats if ADSTERRA_API_KEY is configured
-              let adSummary = "💰 Adsterra Ads: Active (Add ADSTERRA_API_KEY secret for live daily stats)";
+              let adSummary = "💰 Adsterra Ads: Active";
               if (process.env.ADSTERRA_API_KEY) {
                 try {
                   const today = new Date().toISOString().slice(0, 10);
@@ -56,21 +58,53 @@ jobs:
                 }
               }
 
+              // Fetch live Apify Store stats across both Actors
+              let apifySummary = "🕷️ Apify Store: Token not set";
+              if (process.env.APIFY_API_TOKEN) {
+                try {
+                  const actors = [
+                    { id: "hemonthkumar~ai-search-readiness-scanner", label: "GEO Scanner" },
+                    { id: "hemonthkumar~website-contact-tech-lead-extractor", label: "Lead & Tech Extractor" }
+                  ];
+                  let totalRuns = 0;
+                  let totalUsers = 0;
+                  let actorLines = [];
+
+                  for (const actor of actors) {
+                    const res = await fetch(`https://${apifyHost}/v2/actors/${actor.id}?token=${process.env.APIFY_API_TOKEN}`);
+                    if (res.ok) {
+                      const json = await res.json();
+                      const stats = json?.data?.stats || {};
+                      const runs = Number(stats.totalRuns || 0);
+                      const users = Number(stats.totalUsers || 0);
+                      totalRuns += runs;
+                      totalUsers += users;
+                      actorLines.push(`  - ${actor.label}: ${runs} runs (${users} users)`);
+                    }
+                  }
+
+                  const estGross = (totalRuns * 0.005).toFixed(3);
+                  apifySummary = `🕷️ Apify Store (2 Actors Live):\n• Total Runs: ${totalRuns} | Users: ${totalUsers}\n• Est. Gross (@ $5/1k): $${estGross}\n${actorLines.join("\n")}`;
+                } catch (e) {
+                  apifySummary = "🕷️ Apify Store: Stats check retrying tomorrow";
+                }
+              }
+
               // Short AI growth note
-              let aiNote = "Keep scaling industry llms.txt scanners to capture growing AI search traffic.";
+              let aiNote = "Keep scaling industry llms.txt scanners and Apify Store Actors to grow passive revenue.";
               try {
                 const gRes = await fetch(`https://${gemHost}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
-                    contents: [{ parts: [{ text: `Our AI-Search Readiness & llms.txt generator site now has ${totalPages} live industry pages with Adsterra ads active. Give 1 short encouraging sentence on today progress.` }] }]
+                    contents: [{ parts: [{ text: `Our AI-Search Readiness site has ${totalPages} live pages with Adsterra ads active, plus 2 monetized Actors live on Apify Store. Give 1 short encouraging sentence on today progress.` }] }]
                   })
                 });
                 const gData = await gRes.json();
                 aiNote = gData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || aiNote;
               } catch (e) {}
 
-              const text = `⚡ [Project 2] Daily 8:30 PM Report\n\n🌐 Site: ${siteStatus}\n📄 Live GEO Industry Pages: ${totalPages}\n\n${adSummary}\n\n🤖 AI Summary:\n${aiNote}`;
+              const text = `⚡ [Project 2] Daily 8:30 PM Report\n\n🌐 Site: ${siteStatus}\n📄 Live GEO Industry Pages: ${totalPages}\n\n${adSummary}\n\n${apifySummary}\n\n🤖 AI Summary:\n${aiNote}`;
 
               await fetch(`https://${tgHost}/bot${process.env.BOT_TOKEN}/sendMessage`, {
                 method: "POST",
